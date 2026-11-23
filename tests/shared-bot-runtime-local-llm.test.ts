@@ -102,7 +102,8 @@ test('private tenant chat supports verified free Gemini and retains paid/local p
   assert.ok(completionSource.includes('!readAICostPolicy().paidRoutesEnabled && !isFreeGeminiConfigured(input.tenantId)'));
   assert.ok(completionSource.includes("'gemini-free'"));
   const adultPaused = completionSource.indexOf('input.adultMode && !readAICostPolicy().paidRoutesEnabled');
-  assert.ok(adultPaused >= 0 && adultPaused < completionSource.indexOf('await generateAIResponse('), 'disabled local Adult Mode cannot leak into free cloud chat');
+  assert.equal(adultPaused, -1, 'Adult Mode must use the existing hosted fallback when local Qwen is disabled');
+  assert.ok(completionSource.indexOf('await generateAIResponse(') > completionSource.indexOf('await requestQwenPrivateChatCompletion('), 'the existing hosted AI path remains after the optional local Qwen attempt');
   assert.ok(completionSource.includes('await requestQwenPrivateChatCompletion('));
   assert.ok(completionSource.includes('await generateAIResponse('));
   assert.ok(completionSource.includes("provider: 'edenai-or-openai'"));
